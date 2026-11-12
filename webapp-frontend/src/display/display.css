@@ -2,7 +2,7 @@
 /* One screen, no scrolling: top (header + capacity) at most 15% of the height, the floors take the rest
    (about 80-85%), a thin footer strip for the legend. Text scales with the screen height. */
 .disp { height: 100vh; height: 100dvh; overflow: hidden; box-sizing: border-box; padding: 1.2vh 1.6vw; background: #f1f5f9; color: #0f172a;
-  display: flex; flex-direction: column; gap: 1vh; font-size: clamp(11px, 1.45vh, 22px); }
+  display: flex; flex-direction: column; gap: 1vh; font-size: 1.45vh; font-size: clamp(11px, 1.45vh, 22px); }
 .disp-top { flex: none; max-height: 15%; display: flex; flex-direction: column; gap: .8vh; overflow: hidden; }
 /* Footer: floor dots in the centre, legend flush right (three columns keep the dots centred). */
 .disp-foot { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.6vw; font-size: .9em; }
@@ -18,7 +18,8 @@
 .disp-clock small { opacity: .8; }
 
 /* Capacity bars side by side in one compact row; title, percentage and counts share one size. */
-.disp-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: .8vh .8vw; }
+.disp-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: .8vh .8vw; }
 .disp-capacity { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: .8vh 1vw; font-size: .85em; }
 .disp-capacity-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; margin-bottom: .5vh; }
 .disp-capacity-head b, .disp-pct { font-size: 1em; font-weight: 700; }
@@ -32,7 +33,8 @@
 .not_bookable { background: #94a3b8; }
 
 .disp-floors { flex: 1; display: grid; gap: 1vh 1vw; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
-.disp-floors.layout-grid { grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); }
+.disp-floors.layout-grid { grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); }
 .disp-floor-card { display: flex; flex-direction: column; gap: .6vh; min-height: 0; }
 .disp-floor-name { margin: 0; font-size: .95em; font-weight: 700; color: #334155; }
 .disp-floor { display: block; width: 100%; flex: 1; min-height: 0; height: 100%; border: 1px solid var(--border, #e2e8f0); border-radius: 10px; }
@@ -42,8 +44,9 @@
 .disp-dots button.active { background: #0f1d3a; }
 .disp-legend { display: flex; flex-wrap: wrap; gap: .6vh 1.6vw; color: #475569; justify-content: center; }
 
-.disp-pop-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }
-.disp-pop { width: min(520px, 92vw); max-height: 80vh; overflow: auto; background: #fff; border-radius: 14px; padding: 2.4vh 1.8vw; font-size: clamp(14px, 1.1vw, 20px); }
+.disp-pop-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.disp-pop { width: 92vw; max-width: 520px; width: min(520px, 92vw); max-height: 80vh; overflow: auto; background: #fff; border-radius: 14px; padding: 2.4vh 1.8vw;
+  font-size: 16px; font-size: clamp(14px, 1.1vw, 20px); }
 .disp-pop h2 { margin: 0; font-size: 1.6em; }
 .disp-pop h3 { margin: 1.4vh 0 .4vh; font-size: 1em; color: #475569; }
 .disp-muted { color: #64748b; margin: .4vh 0; }
@@ -52,6 +55,17 @@
 .disp-activity li { padding: .6vh 0; border-bottom: 1px solid #e2e8f0; }
 .disp-activity time { color: #64748b; margin-right: .6em; font-variant-numeric: tabular-nums; }
 .disp-close { margin-top: 1.4vh; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; padding: .6em 1.2em; cursor: pointer; font: inherit; }
+
+/* Chrome < 84 (the office TV runs 69) ignores gap in flex boxes; polyfills.js marks the page and margins stand in.
+   Grid gaps already work there. */
+.no-flex-gap .disp > * + * { margin-top: 1vh; }
+.no-flex-gap .disp-top > * + * { margin-top: .8vh; }
+.no-flex-gap .disp-floor-card > * + * { margin-top: .6vh; }
+.no-flex-gap .disp-head > * + * { margin-left: 2vw; }
+.no-flex-gap .disp-capacity-head > * + * { margin-left: 1em; }
+.no-flex-gap .disp-counts > * { margin-right: 1.1vw; }
+.no-flex-gap .disp-legend > * { margin: 0 .8vw .3vh; }
+.no-flex-gap .disp-dots > * + * { margin-left: .8vw; }
 
 /* Colleague Finder: the found seat blinks, with two rings pulsing outwards. */
 .disp-seat.is-found > .fd-chair { animation: disp-found-blink 1s ease-in-out infinite; }
