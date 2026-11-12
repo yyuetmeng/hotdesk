@@ -1,4 +1,4 @@
-.auth-page { min-height:100dvh; display:grid; grid-template-columns:minmax(300px, 1fr) minmax(360px, 1fr); }
+.auth-page { min-height:100vh; min-height:100dvh; display:grid; grid-template-columns:minmax(300px, 1fr) minmax(360px, 1fr); }
 .auth-intro { position:relative; overflow:hidden; color:#fff; padding:clamp(28px,5vw,72px); display:flex; flex-direction:column; justify-content:space-between; gap:40px;
   background:radial-gradient(120% 90% at 0% 100%, #12305f 0%, #0b1428 55%, #070b14 100%); }
 .auth-brand { display:inline-flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:750; letter-spacing:.02em; font-size:18px; }

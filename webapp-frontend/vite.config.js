@@ -10,6 +10,11 @@ export default defineConfig(({ mode }) => {
     env.VITE_DEV_AUTH_TARGET || process.env.VITE_FLASK_TARGET || 'http://localhost:5000';
   return {
   plugins: [react()],
+  // Older phones still run Chrome 80 (Android): build the JS and CSS down to it instead of Vite's Chrome 87 default.
+  build: {
+    target: ['es2019', 'chrome80', 'edge88', 'firefox78', 'safari13'],
+    cssTarget: ['chrome80', 'edge88', 'firefox78', 'safari13'],
+  },
   // Reuse the existing product assets while the legacy frontend is still present.
   publicDir: '../public',
   server: {

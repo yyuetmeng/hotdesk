@@ -18,7 +18,7 @@ export function resultText(result, picked) {
 }
 
 function downloadCsv(picked) {
-  const cell = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = [['Full name', 'Username', 'Email', 'Role', 'Project teams'],
     ...picked.map((u) => [u.full_name, u.username, u.email, u.role, teams(u)])];
   const url = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
