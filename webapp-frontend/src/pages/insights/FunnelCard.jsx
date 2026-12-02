@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { flaskRequest } from '../../api.js';
 import { Notice } from '../../components.jsx';
 import { SEGMENT_KEYS, autoText, barSegments, dayLabel, funnelTotals } from './funnelLogic.js';
+import { loadErrorText } from '../../errorText.js';
 
 const RANGES = [7, 14, 30];
 
@@ -15,7 +16,7 @@ export default function FunnelCard() {
     let alive = true;
     flaskRequest(`/api/admin/insights/funnel?days=${days}`)
       .then((d) => { if (alive) { setData(d); setError(null); } })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'the booking funnel')); });
     return () => { alive = false; };
   }, [days]);
 

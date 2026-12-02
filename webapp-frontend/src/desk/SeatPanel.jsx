@@ -6,6 +6,7 @@ import { Notice } from '../components.jsx';
 import { formatTime } from '../format.js';
 import BookingPanel from './BookingPanel.jsx';
 import { goToLabel, seatAction, stateLabel, teamSeatText, untaggedNote } from './deskLogic.js';
+import { loadErrorText } from '../errorText.js';
 
 // A free team seat to sit at instead (team first): a link to its seat page; checking in there needs a scan.
 const GoTo = ({ s }) => <Link className="button" to={`/checkin/${s.seat_id}`}>{goToLabel(s)}</Link>;
@@ -19,7 +20,7 @@ export default function SeatPanel({ planId, seat, isToday, onChanged, booking, t
   useEffect(() => { setMessage(null); }, [seat.id]);   // keep a check-in message when the seat turns occupied
   useEffect(() => {
     setInfo(null); setActivity([]);
-    flaskRequest(`/api/desk/seats/${seat.id}`).then(setInfo).catch((err) => setMessage({ kind: 'error', text: err.message }));
+    flaskRequest(`/api/desk/seats/${seat.id}`).then(setInfo).catch((err) => setMessage({ kind: 'error', text: loadErrorText(err, 'this seat') }));
     flaskRequest(`/api/desk/seats/${seat.id}/activity`).then((d) => setActivity(d.items)).catch(() => setActivity([]));
   }, [seat.id, seat.state]);
 

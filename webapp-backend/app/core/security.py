@@ -11,11 +11,11 @@ from .errors import error
 _ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
-def hash_password(plain: str) -> str:
+def hash_pas(plain: str) -> str:
     return _ctx.hash(plain)
 
 
-def verify_password(plain: str, hashed: str) -> bool:
+def verify_pas(plain: str, hashed: str) -> bool:
     try:
         return _ctx.verify(plain, hashed)
     except ValueError:

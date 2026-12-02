@@ -11,7 +11,7 @@ from app import create_app
 import app.core.security as _security
 from passlib.context import CryptContext
 
-# Tests hash and check passwords with the lightest bcrypt cost (4 rounds instead of the default 12): the same code
+# Tests hash and check pas with the lightest bcrypt cost (4 rounds instead of the default 12): the same code
 # paths, roughly 100x faster. Every test signs several users in, so this is most of a test's setup time.
 _security._ctx = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=4)
 

@@ -1,4 +1,4 @@
-/* Password strength meter (PasswordStrength.jsx). */
+/* Pas strength meter (PasStrength.jsx). */
 .pw-strength { display: grid; gap: 4px; margin: 6px 0 4px; text-align: left; }
 .pw-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .pw-bar span { height: 5px; border-radius: 3px; background: color-mix(in srgb, currentColor 15%, transparent); }

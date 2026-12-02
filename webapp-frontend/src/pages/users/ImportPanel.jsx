@@ -3,13 +3,13 @@
 // is saved), then upload. Rows with errors are left out and listed; rows whose email already exists are skipped,
 // so uploading a fixed file again is safe. Project teams come from each row's "Project teams" column.
 // holder: an account manager's upload. Teams must be ones they manage, and new users always get an invitation
-// (the server refuses "Create missing project teams" and a default password from them with a 403, and always sends
+// (the server refuses "Create missing project teams" and a default pas from them with a 403, and always sends
 // invitations whatever the checkbox says), so those options are hidden and never sent.
 import { useState } from 'react';
 import { apiUrl, readFlaskToken } from '../../api.js';
 import { Notice } from '../../components.jsx';
 import { downloadFile } from '../../download.js';
-import { PasswordStrength, usePasswordCheck } from '../../PasswordStrength.jsx';
+import { PasStrength, usePasCheck } from '../../PasStrength.jsx';
 import { importLabel, resultText, statusLabel } from './importLogic.js';
 
 const UPLOAD_URL = '/api/admin/users/import';
@@ -28,15 +28,15 @@ export default function ImportPanel({ holder = false, onClose, onDone }) {
   const [file, setFile] = useState(null);
   const [createTeams, setCreateTeams] = useState(false);
   const [invite, setInvite] = useState(false);
-  const [usePassword, setUsePassword] = useState(false);
-  const [password, setPassword] = useState('');
+  const [usePas, setUsePas] = useState(false);
+  const [pas, setPas] = useState('');
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState(null);
   const options = holder ? {}
-    : { create_teams: createTeams, send_invitations: invite, default_password: usePassword ? password : '' };
-  const passwordCheck = usePasswordCheck(password);
-  const passwordProblem = !holder && usePassword && !passwordCheck.ok ? 'The default password does not meet the password rules.' : '';
+    : { create_teams: createTeams, send_invitations: invite, default_pas: usePas ? pas : '' };
+  const pasCheck = usePasCheck(pas);
+  const pasProblem = !holder && usePas && !pasCheck.ok ? 'The default password does not meet the password rules.' : '';
 
   const run = async (label, fn) => { setBusy(label); setError(null); try { await fn(); } catch (err) { setError(err.message); } finally { setBusy(''); } };
   const check = () => run('check', async () => setPreview(await upload(file, { ...options, dry_run: true })));
@@ -59,16 +59,16 @@ export default function ImportPanel({ holder = false, onClose, onDone }) {
         : <li className="users-import-options">
         <label><input type="checkbox" checked={createTeams} onChange={changed((e) => setCreateTeams(e.target.checked))} />Create missing project teams</label>
         <label><input type="checkbox" checked={invite} onChange={changed((e) => setInvite(e.target.checked))} />Send invitation emails to new users</label>
-        <label><input type="checkbox" checked={usePassword} onChange={changed((e) => setUsePassword(e.target.checked))} />Set a default password</label>
-        {usePassword && <label className="users-import-password">Default password
-          <input type="text" value={password} autoComplete="new-password" placeholder="8+ characters, letters and numbers"
-            onChange={changed((e) => setPassword(e.target.value))} /></label>}
-        {usePassword && <PasswordStrength check={passwordCheck} />}
-        {usePassword && <small className="muted">Every new user can sign in with this password straight away; ask them to change it in My Account.</small>}
+        <label><input type="checkbox" checked={usePas} onChange={changed((e) => setUsePas(e.target.checked))} />Set a default password</label>
+        {usePas && <label className="users-import-pas">Default password
+          <input type="text" value={pas} autoComplete="new-password" placeholder="8+ characters, letters and numbers"
+            onChange={changed((e) => setPas(e.target.value))} /></label>}
+        {usePas && <PasStrength check={pasCheck} />}
+        {usePas && <small className="muted">Every new user can sign in with this password straight away; ask them to change it in My Account.</small>}
       </li>}
-      <li><button type="button" className="button primary" disabled={!file || Boolean(busy) || Boolean(passwordProblem)} onClick={check}>{busy === 'check' ? 'Validating…' : 'Load Files and Validate'}</button>
+      <li><button type="button" className="button primary" disabled={!file || Boolean(busy) || Boolean(pasProblem)} onClick={check}>{busy === 'check' ? 'Validating…' : 'Load Files and Validate'}</button>
         <span className="muted"> Shows what will happen; nothing is saved yet.</span>
-        {passwordProblem && <small className="users-import-bad"> {passwordProblem}</small>}</li>
+        {pasProblem && <small className="users-import-bad"> {pasProblem}</small>}</li>
     </ol>
     {error && <Notice kind="error">{error}</Notice>}
     {preview && <>
@@ -85,7 +85,7 @@ export default function ImportPanel({ holder = false, onClose, onDone }) {
         </tr>)}</tbody>
       </table></div>
       {!preview.imported && <div className="button-row">
-        <button type="button" className="button primary" disabled={!preview.summary.create || Boolean(busy) || Boolean(passwordProblem)} onClick={doUpload}>
+        <button type="button" className="button primary" disabled={!preview.summary.create || Boolean(busy) || Boolean(pasProblem)} onClick={doUpload}>
           {busy === 'upload' ? 'Uploading…' : importLabel(preview.summary)}</button>
         {preview.summary.error > 0 && <span className="muted">Rows with errors are left out. Fix them in the file and upload it again later.</span>}
       </div>}

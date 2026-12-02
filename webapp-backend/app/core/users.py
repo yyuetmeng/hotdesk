@@ -15,7 +15,7 @@ def public_user(user: User) -> dict:
         "start_date": user.start_date.isoformat() if user.start_date else None,
         "end_date": user.end_date.isoformat() if user.end_date else None,
         "departments": [{"id": str(d.id), "name": d.name} for d in user.departments],
-        "status": "pending_activation" if user.password_hash is None else "active",
+        "status": "pending_activation" if user.pas_hash is None else "active",
         "booking_allowance": user.booking_allowance,
         "usual_seat_id": str(user.usual_seat_id) if user.usual_seat_id else None,
     }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { checkPassword as rate, commonFormsHex as formsOf } from '../src/passwordPolicy.js';
+import { checkPas as rate, commonFormsHex as formsOf } from '../src/pasPolicy.js';
 
 // Sign-in secret policy as you type (owner 2026-10-16): 8+ characters, letters and numbers, not well-known.
 // Every value is made at run time so no fixed secret sits in the code (GitHub secret scanning).

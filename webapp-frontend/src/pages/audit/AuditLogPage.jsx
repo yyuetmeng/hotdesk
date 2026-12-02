@@ -8,6 +8,7 @@ import { Loading, Notice, PageTitle } from '../../components.jsx';
 import { downloadFile } from '../../download.js';
 import { CATEGORIES, PERIODS, auditQuery, categoryOf, clearBody, oldText, relativeTime } from './auditLogic.js';
 import './audit.css';
+import { loadErrorText } from '../../errorText.js';
 
 const monthAgo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(new Date(Date.now() - 30 * 86400000));
 
@@ -25,7 +26,7 @@ function ClearPanel({ onDone, onClose }) {
     let alive = true;
     flaskRequest('/api/admin/audit/clear', { method: 'POST', body: preview })
       .then((d) => { if (alive) { setCount(d.count); setError(null); } })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'the entries to clear', { invalid: 'These options cannot be used. Only entries older than a month can be cleared.' })); });
     return () => { alive = false; };
   }, [opts]);
 
@@ -79,7 +80,7 @@ export function AuditLogPage() {
     const timer = setTimeout(() => {
       flaskRequest(`/api/admin/audit?${auditQuery({ ...filters, page })}`)
         .then((d) => { if (alive) { setData(d); setError(null); } })
-        .catch((err) => { if (alive) setError(err.message); });
+        .catch((err) => { if (alive) setError(loadErrorText(err, 'the audit log', { invalid: 'Check the filters: dates must be valid and choices must come from the lists.' })); });
     }, filters.q ? 300 : 0);
     return () => { alive = false; clearTimeout(timer); };
   }, [filters, page, reload]);

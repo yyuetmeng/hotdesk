@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { flaskRequest } from '../../api.js';
 import { Notice } from '../../components.jsx';
 import { RANGES, chartPath, rangeSubtitle, tickIndexes, tickLabel } from './occupancyLogic.js';
+import { loadErrorText } from '../../errorText.js';
 
 const W = 640, H = 300, LEFT = 52, RIGHT = 12, TOP = 10, BOTTOM = 30;
 const PW = W - LEFT - RIGHT, PH = H - TOP - BOTTOM;
@@ -18,7 +19,7 @@ export default function OccupancyCard() {
     let alive = true;
     const load = () => flaskRequest(`/api/admin/insights/occupancy?range=${range}`)
       .then((d) => { if (alive) { setData(d); setError(null); } })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'occupancy')); });
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => { alive = false; clearInterval(timer); };

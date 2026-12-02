@@ -17,5 +17,5 @@ def health_db():
             conn.exec_driver_sql("SELECT 1")
         return jsonify(status="ok", database="connected")
     except Exception as exc:
-        current_app.logger.error("DB health check failed: %s", exc)
-        return jsonify(status="error", database=str(exc)), 503
+        current_app.logger.error("DB health check failed: %s", exc)   # the detail stays in the server log only
+        return jsonify(status="error", database="unavailable"), 503

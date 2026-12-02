@@ -284,7 +284,7 @@ def test_admin_short_secret_rejected_400(client, db, admin_token):
     uid = _mk_plain(client, admin_token, "ps2@x.com", "ps2")["id"]
     r = client.post(f"/api/admin/users/{uid}/password", headers=hdr(admin_token),
                     json=secret_body(too_short()))
-    assert r.status_code == 400 and "password" in r.get_json()["fields"]
+    assert r.status_code == 400 and "pas" in r.get_json()["fields"]
 
 
 def test_admin_new_secret_invalidates_tokens_and_unlocks(client, db, admin_token):

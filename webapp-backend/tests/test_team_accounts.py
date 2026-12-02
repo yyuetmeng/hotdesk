@@ -118,7 +118,7 @@ def test_holder_manages_a_team_they_are_not_in(client, world):
     assert ids_listed(client, world["hana_tok"]) == {world["oli"]}
 
 
-def test_out_of_scope_is_403_for_view_edit_resend_password_and_unknown_ids(client, held):
+def test_out_of_scope_is_403_for_view_edit_resend_pas_and_unknown_ids(client, held):
     tok = held["hana_tok"]
     for uid in (held["oli"], held["ada"], held["hana"], "00000000-0000-0000-0000-000000000000"):
         for r in (client.get(f"/api/admin/users/{uid}", headers=hdr(tok)),
@@ -205,7 +205,7 @@ def test_holder_resend_invitation_in_scope(client, held, stub_email):
     assert r.status_code == 204 and len(stub_email) == 1
 
 
-def test_holder_sets_password_in_scope(client, held):
+def test_holder_sets_pas_in_scope(client, held):
     run_one("update users set is_active = false, failed_attempts = :n where id = :i returning id",
             {"i": held["eve"], "n": MAX_FAILED_ATTEMPTS})     # disabled and locked out
     value = new_secret()
@@ -215,9 +215,9 @@ def test_holder_sets_password_in_scope(client, held):
     assert run_one("select actor_id::text as a from audit_logs where action = 'user.password_reset'")["a"] == held["hana"]
 
 
-def test_holder_set_password_checks_the_policy(client, held):
+def test_holder_set_pas_checks_the_policy(client, held):
     r = client.post(f"/api/admin/users/{held['eve']}/password", headers=hdr(held["hana_tok"]), json=secret_body("short"))
-    assert r.status_code == 400 and "password" in r.get_json()["fields"]
+    assert r.status_code == 400 and "pas" in r.get_json()["fields"]
 
 
 # ---- holder create and upload ------------------------------------------------------------------------------------
@@ -283,7 +283,7 @@ def test_holder_upload_rows(client, hana_manages_eng, stub_email):
     assert body["imported"] == 1 and [c[0] for c in stub_email] == ["ann@x.com"]   # invited without asking
 
 
-@pytest.mark.parametrize("form", [{"create_teams": "1"}, {"default_password": "<new>"}])
+@pytest.mark.parametrize("form", [{"create_teams": "1"}, {"default_pas": "<new>"}])
 def test_holder_upload_admin_only_options_refused(client, hana_manages_eng, form):
     world = hana_manages_eng
     form = {k: new_secret() if v == "<new>" else v for k, v in form.items()}

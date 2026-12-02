@@ -10,6 +10,7 @@ import '../display/display.css';
 import SeatPanel from './SeatPanel.jsx';
 import { canAddSeat } from './bookingLogic.js';
 import { PRESETS, dayActive, firstLoad, floorLoading, latestOnly, nextDayName, presetLabel, stateLabel } from './deskLogic.js';
+import { loadErrorText } from '../errorText.js';
 
 const STATE_TEXT = { active: 'Booked', checked_in: 'Checked in', released: 'Released (no check-in)',
   cancelled: 'Cancelled', plan_changed: 'Cancelled (floor plan changed)' };
@@ -40,7 +41,7 @@ export function BookDeskPage() {
       setDays(d.days);
       // ?plan= (from the dashboard's Book again) picks the floor when it is still published.
       if (d.items.length) setPlanId(d.items.find((f) => f.id === params.get('plan'))?.id ?? d.items[0].id);
-    }).catch((err) => setError(err.message));
+    }).catch((err) => setError(loadErrorText(err, 'the floors')));
   }, []);
 
   const date = days ? days[dayOffset] : null;

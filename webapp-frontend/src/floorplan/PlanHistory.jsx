@@ -5,12 +5,13 @@ import { flaskRequest } from '../api.js';
 import { Notice } from '../components.jsx';
 import { formatDateTime } from '../format.js';
 import AuditTimeline from '../pages/audit/AuditTimeline.jsx';
+import { loadErrorText } from '../errorText.js';
 
 export default function PlanHistory({ planId, name, onClose }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
-    flaskRequest(`/api/admin/floor-plans/${planId}/history`).then(setData).catch((err) => setError(err.message));
+    flaskRequest(`/api/admin/floor-plans/${planId}/history`).then(setData).catch((err) => setError(loadErrorText(err, 'the floor plan history')));
   }, [planId]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };

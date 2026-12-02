@@ -7,6 +7,7 @@ import { Loading, Notice } from '../../components.jsx';
 import { sgTime } from '../../display/displayLogic.js';
 import { barWidths, pctText, showNoZones } from './zoneLogic.js';
 import './insights.css';
+import { loadErrorText } from '../../errorText.js';
 
 const REFRESH_MS = 30000;
 
@@ -17,7 +18,7 @@ export default function ZoneUtilisationCard() {
     let alive = true;
     const load = () => flaskRequest('/api/admin/insights/zones')
       .then((d) => { if (alive) { setData(d); setError(null); } })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'zone utilisation')); });
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => { alive = false; clearInterval(timer); };

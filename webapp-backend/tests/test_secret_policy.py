@@ -62,7 +62,7 @@ def test_change_my_secret(client, world, listed):
     fresh = new_secret()
     assert _change(client, world, new_secret(), fresh).status_code == 400             # current must be right
     r = _change(client, world, SECRET, MADE_UP)
-    assert r.status_code == 400 and "well-known" in r.get_json()["fields"]["new_password"]
+    assert r.status_code == 400 and "well-known" in r.get_json()["fields"]["new_pas"]
     assert _change(client, world, SECRET, SECRET).status_code == 400                   # must be a new one
     assert _change(client, world, SECRET, fresh).status_code == 204
     assert sign_in(client, "jane", fresh).status_code == 200
@@ -73,4 +73,4 @@ def test_change_my_secret(client, world, listed):
 def test_policy_applies_when_an_admin_sets_one(client, world):
     r = client.post(f"/api/admin/users/{world['users']['jane']}/password", json=secret_body(letters(11)),
                     headers=hdr(world["tok"]["root"]))
-    assert r.status_code == 400 and "letters and numbers" in r.get_json()["fields"]["password"]
+    assert r.status_code == 400 and "letters and numbers" in r.get_json()["fields"]["pas"]

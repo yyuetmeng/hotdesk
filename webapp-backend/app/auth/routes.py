@@ -11,8 +11,8 @@ from app.core.auth_models import User
 from app.core.email import send_email
 from app.core.errors import error
 from app.core.orm import orm_session
-from app.core.passwords import common_hashes, password_problem
-from app.core.security import hash_password, verify_password
+from app.core.pas import common_hashes, pas_problem
+from app.core.security import hash_pas, verify_pas
 from app.core.team_scope import managed_departments
 from app.core.users import fetch_user, find_user_by_identity, public_user
 
@@ -51,18 +51,18 @@ def _identity(body: dict) -> str:
 @auth_bp.post("/login")
 def login():
     body = request.get_json(silent=True) or request.form.to_dict() or {}
-    identity, password = _identity(body), body.get("password") or ""
+    identity, pas = _identity(body), body.get("pas") or ""
     user = find_user_by_identity(identity)
     if user is None:
         write_audit(None, "auth.login_failed", None, {"identifier": identity})
         return error("invalid credentials", 401)
     uid = str(user.id)
-    if not user.password_hash:
+    if not user.pas_hash:
         write_audit(None, "auth.login_failed", uid, {"identifier": identity})
         log.warning("login attempt for user with no password set: %s", identity)
         return error("password not set, check your email to activate your account", 403)
     session = orm_session()
-    if not verify_password(password, user.password_hash):
+    if not verify_pas(pas, user.pas_hash):
         attempts = min(user.failed_attempts + 1, MAX_FAILED_ATTEMPTS)
         locked = attempts >= MAX_FAILED_ATTEMPTS and user.is_active
         user.failed_attempts = attempts
@@ -124,29 +124,29 @@ def me():
 
 
 @auth_bp.get("/common-password-hashes")
-def common_password_hashes():
-    """SHA-256 hashes of well-known passwords, so the browser can warn while you type without sending the password."""
+def common_pas_hashes():
+    """SHA-256 hashes of well-known pas, so the browser can warn while you type without sending the pas."""
     return jsonify(hashes=common_hashes())
 
 
 @auth_bp.post("/change-password")
 @auth_required
-def change_password():
-    """Change your own password (My account): the current one must be right; the new one follows the policy."""
+def change_pas():
+    """Change your own pas (My account): the current one must be right; the new one follows the policy."""
     body = request.get_json(silent=True) or {}
-    current, new = body.get("current_password") or "", body.get("new_password") or ""
+    current, new = body.get("current_pas") or "", body.get("new_pas") or ""
     session = orm_session()
     user = session.get(User, get_jwt_identity())
     if user is None:
         return error("user not found", 401)
-    if not (user.password_hash and verify_password(current, user.password_hash)):
-        return error("validation failed", 400, fields={"current_password": "Your current password is not right."})
-    problem = password_problem(new, username=user.username, email=user.email)
+    if not (user.pas_hash and verify_pas(current, user.pas_hash)):
+        return error("validation failed", 400, fields={"current_pas": "Your current password is not right."})
+    problem = pas_problem(new, username=user.username, email=user.email)
     if not problem and new == current:
         problem = "Choose a password you have not used just now."
     if problem:
-        return error("validation failed", 400, fields={"new_password": problem})
-    user.password_hash = hash_password(new)
+        return error("validation failed", 400, fields={"new_pas": problem})
+    user.pas_hash = hash_pas(new)
     user.updated_at = func.now()
     session.commit()
     write_audit(str(user.id), "account.password_changed", str(user.id), {})
@@ -154,7 +154,7 @@ def change_password():
 
 
 @auth_bp.post("/forgot-password")
-def forgot_password():
+def forgot_pas():
     body = request.get_json(silent=True) or {}
     user = find_user_by_identity((body.get("email") or "").strip())
     if user and user.is_active:
@@ -172,7 +172,7 @@ def forgot_password():
 
 
 @auth_bp.get("/set-password/verify")
-def verify_set_password():
+def verify_set_pas():
     raw = request.args.get("token", "")
     purpose = request.args.get("purpose", "reset")
     if purpose not in ("reset", "activate"):
@@ -186,12 +186,12 @@ def verify_set_password():
 
 
 @auth_bp.post("/set-password")
-def set_password():
+def set_pas():
     body = request.get_json(silent=True) or {}
-    raw, password = body.get("token", ""), body.get("password") or ""
-    problem = password_problem(password)
+    raw, pas = body.get("token", ""), body.get("pas") or ""
+    problem = pas_problem(pas)
     if problem:
-        return error("validation failed", 400, fields={"password": problem})
+        return error("validation failed", 400, fields={"pas": problem})
     rec = validate_token(raw, "activate") or validate_token(raw, "reset")
     if rec is None:
         log.warning("invalid or expired set-password token used")
@@ -199,7 +199,7 @@ def set_password():
     session = orm_session()
     user = session.get(User, rec["user_id"])
     if user is not None:
-        user.password_hash = hash_password(password)
+        user.pas_hash = hash_pas(pas)
         user.failed_attempts = 0
         user.is_active = True
         user.updated_at = func.now()

@@ -2,6 +2,11 @@
 // id is used, and the app opens its own check-in page for it — never the scanned site — so a label printed from
 // another address still works and a foreign QR code cannot send anyone elsewhere.
 const SEAT = /\/checkin\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[/?#]|$)/i;
+const SEAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Whether a value is a seat id (a UUID). The check-in page takes its seat id from the URL, so it is untrusted input:
+ * only a UUID may reach the seat API paths. */
+export const isSeatId = (value) => typeof value === 'string' && SEAT_ID.test(value);
 
 /** Checking in needs a scan (owner 2026-10-23): a seat page checks in only when it was opened by scanning its QR code,
  * either with the phone's camera (the page loads fresh, so the router location key is 'default') or with the in-app

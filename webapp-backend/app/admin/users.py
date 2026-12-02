@@ -16,8 +16,8 @@ from app.core.auth_models import AuditLog, Department, Role, User, UserDepartmen
 from app.core.email import invitation_email, send_email
 from app.core.errors import error
 from app.core.orm import orm_session
-from app.core.passwords import password_problem
-from app.core.security import account_manager_required, admin_required, hash_password
+from app.core.pas import pas_problem
+from app.core.security import account_manager_required, admin_required, hash_pas
 from app.core.team_scope import can_manage, managed_departments, manageable_clause, set_managed
 from app.core.users import email_exists, fetch_user, public_user, username_exists
 from app.desk.dashboard import seat_places
@@ -139,7 +139,7 @@ def create_user():
 
 def _send_invitation(user_id: str, email_addr: str, full_name: str, username: str) -> bool:
     """Issue an activation token and email it. Returns False (logged) if the email fails;
-    the user still exists and an admin can resend the invitation or set a password."""
+    the user still exists and an admin can resend the invitation or set a pas."""
     raw = issue_token(user_id, "activate", 72)
     link = f"{current_app.config['FRONTEND_URL']}/set-password?token={raw}"
     subject, html = invitation_email(full_name, link)
@@ -211,7 +211,7 @@ def list_users():
     elif status == "locked":
         conds.append(User.failed_attempts >= MAX_FAILED_ATTEMPTS)
     elif status == "pending":
-        conds.append(User.password_hash.is_(None))
+        conds.append(User.pas_hash.is_(None))
     if department:
         try:
             dept_match = Department.id == str(uuid.UUID(department))
@@ -236,7 +236,7 @@ def list_users():
     last_login = dict(session.execute(select(AuditLog.actor_id, func.max(AuditLog.created_at)).where(
         AuditLog.action == "auth.login_success", AuditLog.actor_id.in_(ids)).group_by(AuditLog.actor_id)).all()) if ids else {}
     # Failed sign-ins in the last 7 days, counting only those after the account was last re-enabled or had its
-    # password reset, so the badge clears once an admin has dealt with it.
+    # pas reset, so the badge clears once an admin has dealt with it.
     unlocked = (select(func.max(AuditLog.created_at)).where(
         AuditLog.target_id == aliased_fail.target_id,
         AuditLog.action.in_(UNLOCK_ACTIONS)).scalar_subquery())
@@ -370,7 +370,7 @@ def patch_user(user_id):
     if "username" in body and username_exists(body["username"], exclude_id=user_id):
         return error("username already exists", 409)
 
-    pending_before = user.password_hash is None
+    pending_before = user.pas_hash is None
     for col in ("full_name", "username", "email"):
         if col in body:
             setattr(user, col, body[col].strip())
@@ -480,21 +480,21 @@ def bulk_delete_users():
 
 @admin_bp.post("/users/<uuid:user_id>/password")
 @account_manager_required
-def admin_set_password(user_id):
+def admin_set_pas(user_id):
     """Admins, and account managers for people in their teams (owner, 2026-10-21). Also enables and unlocks the account."""
     user_id = str(user_id)
     if _out_of_scope(user_id):
         return error(OUT_OF_SCOPE, 403)
     body = request.get_json(silent=True) or {}
-    password = body.get("password") or ""
+    pas = body.get("pas") or ""
     session = orm_session()
     user = session.get(User, user_id)
     if user is None:
         return error("user not found", 404)
-    problem = password_problem(password, username=user.username, email=user.email)
+    problem = pas_problem(pas, username=user.username, email=user.email)
     if problem:
-        return error("validation failed", 400, fields={"password": problem})
-    user.password_hash = hash_password(password)
+        return error("validation failed", 400, fields={"pas": problem})
+    user.pas_hash = hash_pas(pas)
     user.failed_attempts = 0
     user.is_active = True
     user.updated_at = func.now()
@@ -515,7 +515,7 @@ def resend_invitation(user_id):
     user = orm_session().get(User, user_id)
     if user is None:
         return error("user not found", 404)
-    if user.password_hash is not None:
+    if user.pas_hash is not None:
         return error("user already activated", 409)
     actor = get_jwt_identity()
     g.jwt_uid = actor

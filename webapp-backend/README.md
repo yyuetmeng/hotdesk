@@ -130,7 +130,7 @@ All protected calls need `Authorization: Bearer <token>`.
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/health` | API liveness: `{"status": "ok"}` |
-| `GET /api/health/db` | Database: `{"status": "ok", "database": "connected"}`, or `503` with the error |
+| `GET /api/health/db` | Database: `{"status": "ok", "database": "connected"}`, or `503` with `{"status": "error", "database": "unavailable"}` (the detail is logged on the server only) |
 
 ### Auth (`/api/auth`)
 

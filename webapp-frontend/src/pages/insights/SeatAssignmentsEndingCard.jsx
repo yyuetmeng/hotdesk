@@ -8,6 +8,7 @@ import { formatDate } from '../../format.js';
 import { cardRows } from '../assignments/assignmentLogic.js';
 import '../assignments/assignments.css';
 import './insights.css';
+import { loadErrorText } from '../../errorText.js';
 
 const GROUPS = [['leaving_soon', 'Leaving soon'], ['left', 'Left']];
 
@@ -18,7 +19,7 @@ export default function SeatAssignmentsEndingCard() {
     let alive = true;
     flaskRequest('/api/admin/insights/seat-assignments-ending')
       .then((d) => { if (alive) setRows(cardRows(d.items)); })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'seat assignments ending soon')); });
     return () => { alive = false; };
   }, []);
 

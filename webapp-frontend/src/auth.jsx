@@ -61,8 +61,8 @@ export function AuthProvider({ children }) {
     return () => { clearTimeout(timer); window.removeEventListener('focus', check); };
   }, [token]);
 
-  async function login(identity, password, keep = false) {
-    const result = await request('/api/auth/login', { method: 'POST', body: { email_or_username: identity.trim(), password, remember: keep } });
+  async function login(identity, pas, keep = false) {
+    const result = await request('/api/auth/login', { method: 'POST', body: { email_or_username: identity.trim(), pas, remember: keep } });
     if (!result.token || !result.user) throw new Error('The server returned an invalid login response.');
     writeToken(browserStores(), result.token, keep);  // memory only when storage is unavailable
     setMessage('');

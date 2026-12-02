@@ -8,6 +8,7 @@ import FloorDrawing from '../../display/FloorDrawing.jsx';
 import '../../display/display.css';
 import { locationText, moveActive, statusText, timeText } from './finderLogic.js';
 import './finder.css';
+import { loadErrorText } from '../../errorText.js';
 
 const PILL = { checked_in: 'in', booked: 'bk', tomorrow: 'tm', away: 'away' };
 
@@ -22,7 +23,7 @@ function Floor({ person }) {
     setFloor(null); setError(null);
     flaskRequest(`/api/desk/floors/${seat.plan_id}${person.date ? `?date=${person.date}` : ''}`)
       .then((f) => { if (alive) setFloor(f); })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'the floor plan')); });
     return () => { alive = false; };
   }, [seat?.plan_id, person.date]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!seat) return null;

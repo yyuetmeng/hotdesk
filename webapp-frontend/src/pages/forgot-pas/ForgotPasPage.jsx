@@ -4,7 +4,7 @@ import { flaskRequest } from '../../api.js';
 import { AuthLayout } from '../../auth.jsx';
 
 // Always shows the same confirmation, so the page never reveals whether an account exists.
-export function ForgotPasswordPage() {
+export function ForgotPasPage() {
   const [identity, setIdentity] = useState('');
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);

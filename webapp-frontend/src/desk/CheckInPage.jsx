@@ -3,13 +3,13 @@
 // scan. Giving the seat up always needs a tap.
 // Spec: docs/superpowers/specs/2026-10-15-seat-booking-and-checkin-design.md §2.5, §6.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { flaskRequest } from '../api.js';
 import { Loading, Notice, PageTitle } from '../components.jsx';
 import { formatTime } from '../format.js';
 import { goToLabel, stateLabel } from './deskLogic.js';
 import { checkInLocation } from './location.js';
-import { checkInOutcome, openedByScan } from './scanLogic.js';
+import { checkInOutcome, isSeatId, openedByScan } from './scanLogic.js';
 import './desk.css';
 
 const CheckInTitle = () => <PageTitle title="Desk Check-in"><p>Scan the QR code on a desk to check in there, and give the seat up when you leave.</p></PageTitle>;
@@ -17,8 +17,11 @@ const CheckInTitle = () => <PageTitle title="Desk Check-in"><p>Scan the QR code 
 export function CheckInPage() {
   const { seatId } = useParams();
   const scanned = openedByScan(useLocation());
+  // The seat id comes from the URL (a QR code or a link), so anything that is not a UUID goes back to the scanner.
+  if (!isSeatId(seatId)) return <Navigate to="/scan" replace />;
+  const id = seatId.toLowerCase();
   // key: scanning another seat remounts, so that seat checks in too (a fresh `attempted`).
-  return <SeatCheckIn key={seatId} seatId={seatId} scanned={scanned} />;
+  return <SeatCheckIn key={id} seatId={id} scanned={scanned} />;
 }
 
 function SeatCheckIn({ seatId, scanned }) {

@@ -1,9 +1,10 @@
-import { PasswordStrength, usePasswordCheck } from '../../PasswordStrength.jsx';
+import { PasStrength, usePasCheck } from '../../PasStrength.jsx';
 import ImportPanel from './ImportPanel.jsx';
 import BulkDeletePanel, { resultText } from './BulkDeletePanel.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { flaskRequest } from '../../api.js';
+import { loadErrorText } from '../../errorText.js';
 import { Loading, Notice, PageTitle } from '../../components.jsx';
 import { formatDate } from '../../format.js';
 import { useAuth } from '../../auth.jsx';
@@ -212,8 +213,8 @@ function UserForm({ user, departments, floors, holder, isSelf, onClose, onChange
   const [fields, setFields] = useState({});
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [password, setPassword] = useState('');
-  const passwordCheck = usePasswordCheck(password, { username: user?.username, email: user?.email });
+  const [pas, setPas] = useState('');
+  const pasCheck = usePasCheck(pas, { username: user?.username, email: user?.email });
   const [tab, setTab] = useState('details');
   const readOnly = holder && !isNew;   // an account manager can't change username, email or teams
 
@@ -263,9 +264,9 @@ function UserForm({ user, departments, floors, holder, isSelf, onClose, onChange
     });
   };
 
-  const setUserPassword = () => run(async () => {
-    await flaskRequest(`/api/admin/users/${user.id}/password`, { method: 'POST', body: { password } });
-    setPassword('');
+  const setUserPas = () => run(async () => {
+    await flaskRequest(`/api/admin/users/${user.id}/password`, { method: 'POST', body: { pas } });
+    setPas('');
     await onChanged(`Password set for ${user.full_name}. The account is active and unlocked.`);
   });
 
@@ -355,10 +356,10 @@ function UserForm({ user, departments, floors, holder, isSelf, onClose, onChange
     {!isNew && <div className="users-actions">
       <h3>Account actions</h3>
       <div className="inline-form">
-        <label>New password <input type="password" minLength={8} autoComplete="new-password" value={password}
-          onChange={(e) => setPassword(e.target.value)} placeholder="8+ characters, letters and numbers" />{err('password')}</label>
-        <button type="button" className="button" disabled={busy || !passwordCheck.ok} onClick={setUserPassword}>Set password</button>
-        {password && <PasswordStrength check={passwordCheck} />}
+        <label>New password <input type="password" minLength={8} autoComplete="new-password" value={pas}
+          onChange={(e) => setPas(e.target.value)} placeholder="8+ characters, letters and numbers" />{err('pas')}</label>
+        <button type="button" className="button" disabled={busy || !pasCheck.ok} onClick={setUserPas}>Set password</button>
+        {pas && <PasStrength check={pasCheck} />}
       </div>
       {user.status === 'pending_activation' &&
         <button type="button" className="button" disabled={busy} onClick={resend}>Resend invitation</button>}
@@ -454,7 +455,7 @@ function UserHistory({ userId }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
-    flaskRequest(`/api/admin/audit?subject=${userId}&page_size=100`).then((d) => setItems(d.items)).catch((err) => setError(err.message));
+    flaskRequest(`/api/admin/audit?subject=${userId}&page_size=100`).then((d) => setItems(d.items)).catch((err) => setError(loadErrorText(err, "this user's history")));
   }, [userId]);
   return <div className="users-history">
     {error && <Notice kind="error">{error}</Notice>}

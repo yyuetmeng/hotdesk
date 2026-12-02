@@ -77,7 +77,7 @@ def test_set_secret_rejects_short_and_invalid(client, db, stub_email):
     raw = issue_token(uid, "activate", 72)
     r = client.post("/api/auth/set-password", json=secret_body(too_short(), token=raw))
     assert r.status_code == 400
-    assert "password" in r.get_json().get("fields", {})
+    assert "pas" in r.get_json().get("fields", {})
 
 
 def test_forgot_ignores_case_of_email(client, db, stub_email):

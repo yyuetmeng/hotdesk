@@ -6,3 +6,6 @@ dist/
 
 # Superpowers brainstorming mockups (local only)
 /.superpowers
+
+# Security scan reports (local only)
+/va

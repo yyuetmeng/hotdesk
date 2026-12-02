@@ -5,6 +5,7 @@ import { flaskRequest } from '../../api.js';
 import { downloadFile } from '../../download.js';
 import { Notice } from '../../components.jsx';
 import TeamLinesModal from './TeamLinesModal.jsx';
+import { loadErrorText } from '../../errorText.js';
 
 const REFRESH_MS = 30000;
 
@@ -20,7 +21,7 @@ export default function TeamsCard() {
     let alive = true;
     const load = () => flaskRequest('/api/admin/insights/teams')
       .then((d) => { if (alive) { setData(d); setError(null); } })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'team insights')); });
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => { alive = false; clearInterval(timer); };

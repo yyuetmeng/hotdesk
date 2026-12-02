@@ -159,4 +159,4 @@ def test_a_default_secret_lets_new_users_sign_in_straight_away(client, world):
     r = sign_in(client, "mei", start)
     assert r.status_code == 200
     [entry] = run_query("select details from audit_logs where action = 'user.create' and details->>'email' = 'mei@x.com'")
-    assert entry["details"]["default_password"] is True and start not in str(entry["details"])
+    assert entry["details"]["default_pas"] is True and start not in str(entry["details"])

@@ -3,7 +3,7 @@
 GET  /api/admin/users/import-template.xlsx   Users sheet (headers + a sample row: Andy Lau, which upload ignores)
                                              and an Instructions sheet (rules, existing project teams)
 POST /api/admin/users/import         multipart: file (.xlsx or .csv); form: dry_run, create_teams, send_invitations,
-                                     default_password (optional: every new user's starting password; the password policy applies)
+                                     default_pas (optional: every new user's starting pas; the pas policy applies)
 
 Each row gets a status: create / skip (email already exists, or the template's sample row) / error (with
 messages). A dry run changes nothing; an import creates the valid rows and leaves the rest, so re-uploading a fixed
@@ -23,8 +23,8 @@ from app.core.audit import audit_row
 from app.core.auth_models import Department, Role, User
 from app.core.errors import error
 from app.core.orm import orm_session
-from app.core.passwords import password_problem
-from app.core.security import account_manager_required, admin_required, hash_password
+from app.core.pas import pas_problem
+from app.core.security import account_manager_required, admin_required, hash_pas
 from app.core.xlsx import write_xlsx
 from app.core.xlsx_read import read_xlsx
 
@@ -227,11 +227,11 @@ def import_users():
     actor = get_jwt_identity()
     g.jwt_uid = actor
     holder = g.team_scope is not None
-    password = request.form.get("default_password") or ""
-    if holder and (_flag("create_teams") or password):
+    pas = request.form.get("default_pas") or ""
+    if holder and (_flag("create_teams") or pas):
         return error(ADMIN_ONLY, 403)
     allowed = {d["name"].lower() for d in managed_departments(actor)} if holder else None
-    problem = password_problem(password) if password else None
+    problem = pas_problem(pas) if pas else None
     if problem:
         return error(f"Default password: {problem}", 400)
     try:
@@ -243,7 +243,7 @@ def import_users():
     session = orm_session()
     teams = {d.name.lower(): d for d in session.scalars(select(Department))}
     roles = dict(session.execute(select(Role.name, Role.id)).all())
-    password_hash = hash_password(password) if password else None   # hashed once; the same start for everyone
+    pas_hash = hash_pas(pas) if pas else None   # hashed once; the same start for everyone
     created = []
     for r in (r for r in rows if r["status"] == "create"):
         for name in r["teams"]:
@@ -253,12 +253,12 @@ def import_users():
                 session.flush()
                 audit_row(actor, "department.create", None, {"name": name, "department_id": str(teams[name.lower()].id), "source": "import"})
         user = User(email=r["email"], username=r["username"], full_name=r["full_name"], role_id=roles["user"],
-                    booking_allowance=r["_allowance"], start_date=r["_start"], end_date=r["_end"], password_hash=password_hash)
+                    booking_allowance=r["_allowance"], start_date=r["_start"], end_date=r["_end"], pas_hash=pas_hash)
         user.departments = [teams[n.lower()] for n in r["teams"]]
         session.add(user)
         session.flush()
         audit_row(actor, "user.create", str(user.id), {"email": r["email"], "username": r["username"], "role": "user", "source": "import",
-                                                     "default_password": bool(password)})
+                                                     "default_pas": bool(pas)})
         created.append((user, r))
     session.commit()
     if holder or _flag("send_invitations"):

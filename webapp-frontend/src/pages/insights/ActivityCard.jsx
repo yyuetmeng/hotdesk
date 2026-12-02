@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { flaskRequest } from '../../api.js';
 import { Notice } from '../../components.jsx';
 import { activityPlace, activityTitle, activityWhen } from './activityLogic.js';
+import { loadErrorText } from '../../errorText.js';
 
 const REFRESH_MS = 30000;
 const todaySg = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(new Date());
@@ -15,7 +16,7 @@ export default function ActivityCard() {
     let alive = true;
     const load = () => flaskRequest('/api/admin/insights/activity')
       .then((d) => { if (alive) { setItems(d.items); setError(null); } })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'activity')); });
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => { alive = false; clearInterval(timer); };

@@ -10,6 +10,7 @@ import FloorDrawing from '../../display/FloorDrawing.jsx';
 import '../../display/display.css';
 import { STATUS_TEXT, moveQuestion, replaceQuestion, seatNotes, sortRows, tableRows } from './assignmentLogic.js';
 import './assignments.css';
+import { loadErrorText } from '../../errorText.js';
 
 const FIELD_NAMES = { user_id: 'Person', end_date: 'End date', note: 'Note', seat_id: 'Seat' };
 const fieldText = (fields) => Object.entries(fields ?? {}).map(([k, v]) => `${FIELD_NAMES[k] ?? k}: ${v}`).join('. ');
@@ -149,7 +150,7 @@ export function SeatAssignmentsPage() {
     flaskRequest('/api/public/floors').then((d) => {
       setFloors(d.items);
       if (d.items.length) setPlanId(d.items.find((f) => f.id === params.get('floor'))?.id ?? d.items[0].id);
-    }).catch((err) => setError(err.message));
+    }).catch((err) => setError(loadErrorText(err, 'the floors')));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadItems = useCallback(async (id) => {
@@ -178,7 +179,7 @@ export function SeatAssignmentsPage() {
           wantSeat.current = null;
         }
       })
-      .catch((err) => { if (alive) setError(err.message); });
+      .catch((err) => { if (alive) setError(loadErrorText(err, 'this floor')); });
     return () => { alive = false; };
   }, [planId]);
 

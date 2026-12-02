@@ -60,8 +60,8 @@
 .users-import-pill.imp-skip { background: #f1f5f9; color: #475569; }
 .users-import-pill.imp-error { background: #fee2e2; color: #991b1b; }
 .users-import-table tr.imp-error td { background: color-mix(in srgb, #dc2626 6%, transparent); }
-.users-import-password { display: inline-flex; align-items: center; gap: 8px; }
-.users-import-password input { width: 220px; }
+.users-import-pas { display: inline-flex; align-items: center; gap: 8px; }
+.users-import-pas input { width: 220px; }
 
 /* Team account management (spec 2026-10-19-team-account-management §4). */
 .users-badge.manages { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }

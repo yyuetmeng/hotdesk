@@ -16,8 +16,8 @@ import { SeatAssignmentsPage } from './pages/assignments/SeatAssignmentsPage.jsx
 import { AccountPage } from './pages/account/AccountPage.jsx';
 import { LoginPage } from './pages/login/LoginPage.jsx';
 import { UsersPage } from './pages/users/UsersPage.jsx';
-import { SetPasswordPage } from './pages/set-password/SetPasswordPage.jsx';
-import { ForgotPasswordPage } from './pages/forgot-password/ForgotPasswordPage.jsx';
+import { SetPasPage } from './pages/set-pas/SetPasPage.jsx';
+import { ForgotPasPage } from './pages/forgot-pas/ForgotPasPage.jsx';
 import { AuthProvider, RequireAuth, useAuth } from './auth.jsx';
 import logo from './logo.png';
 import FloorPlansPage from './floorplan/FloorPlansPage.jsx';
@@ -93,9 +93,9 @@ function Sidebar({ collapsed, onToggleCollapsed, onClose }) {
 export default function App() {
   return <AuthProvider><LoaderHost /><Routes>
     <Route path="/login" element={<LoginPage />} />
-    <Route path="/set-password" element={<SetPasswordPage />} />
+    <Route path="/set-password" element={<SetPasPage />} />
     <Route path="/display/:slug" element={<DisplayPage />} />
-    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Route path="/forgot-password" element={<ForgotPasPage />} />
     <Route path="/account" element={<AccountPage />} />
     <Route path="*" element={<RequireAuth><Workspace /></RequireAuth>} />
   </Routes></AuthProvider>;

@@ -4,6 +4,7 @@
 // The picker in the banner offers All floors, each display and each single floor — published ones only.
 import { useCallback, useEffect, useState } from 'react';
 import { flaskRequest } from '../../api.js';
+import { loadErrorText } from '../../errorText.js';
 import { Loading, Notice, PageTitle } from '../../components.jsx';
 import { DisplayView } from '../../display/DisplayPage.jsx';
 import { overviewConfig, overviewOptions, resolvePick } from '../../display/displayLogic.js';
@@ -20,7 +21,7 @@ export function FloorOverviewPage() {
   const [error, setError] = useState(null);
   useEffect(() => {
     Promise.all([flaskRequest('/api/desk/displays'), flaskRequest('/api/public/floors')])
-      .then(([d, f]) => setLists({ displays: d.items, floors: f.items })).catch((err) => setError(err.message));
+      .then(([d, f]) => setLists({ displays: d.items, floors: f.items })).catch((err) => setError(loadErrorText(err, 'the floor overview')));
   }, []);
 
   const options = lists ? overviewOptions(lists.displays, lists.floors) : null;

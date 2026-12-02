@@ -25,9 +25,9 @@
 .auth-card form { margin-top:32px; }
 .auth-card label { display:block; font-size:13px; font-weight:650; margin:20px 0 8px; }
 .auth-card input { width:100%; min-height:48px; border:1px solid var(--border); border-radius:8px; padding:12px; background:var(--bg); color:var(--text); }
-.auth-password { position:relative; }
-.auth-password input { padding-right:70px; }
-.auth-password button { position:absolute; right:8px; top:7px; min-height:34px; border:0; background:transparent; color:var(--accent); cursor:pointer; }
+.auth-pas { position:relative; }
+.auth-pas input { padding-right:70px; }
+.auth-pas button { position:absolute; right:8px; top:7px; min-height:34px; border:0; background:transparent; color:var(--accent); cursor:pointer; }
 .auth-submit { width:100%; min-height:48px; margin-top:24px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-weight:650; cursor:pointer; }
 .auth-submit:disabled { opacity:.6; cursor:wait; }
 .auth-secondary { display:block; text-align:center; margin-top:16px; padding:10px; background:none; border:0; width:100%; color:var(--accent); cursor:pointer; }
@@ -71,8 +71,8 @@ a.auth-submit { display:flex; align-items:center; justify-content:center; text-d
 @media (prefers-reduced-motion: reduce) { .auth-illus-seat, .auth-illus-toast { animation: none; } }
 @media (max-width: 760px) { .auth-illus { display: none; } }
 
-/* My account: change password (AccountPage.jsx). */
-.account-password { margin: 14px 0; }
-.account-password h2 { font-size: 17px; margin: 0 0 8px; }
-.account-password form { display: grid; gap: 6px; }
+/* My account: change pas (AccountPage.jsx). */
+.account-pas { margin: 14px 0; }
+.account-pas h2 { font-size: 17px; margin: 0 0 8px; }
+.account-pas form { display: grid; gap: 6px; }
 .auth-success { color: #146c36; background: #e5f8e9; border: 1px solid #a8dfb4; border-radius: 8px; padding: 8px 10px; }

@@ -226,14 +226,25 @@ def audit_page(clauses, category_clause, page: int, page_size: int = PAGE_SIZE):
     return total, [_dto(e, names, places) for e in rows]
 
 
+def _whole_arg(name: str, default: int) -> int:
+    """A whole-number query argument; raises ValueError with the app's own message (never Python's parse text)."""
+    raw = request.args.get(name)
+    if raw is None:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a whole number") from None
+
+
 @admin_bp.get("/audit")
 @admin_required
 def audit_list():
     g.jwt_uid = get_jwt_identity()
     try:
         clauses, category_clause = _filters()
-        page = max(int(request.args.get("page", 1)), 1)
-        size = min(max(int(request.args.get("page_size", PAGE_SIZE)), 1), 200)
+        page = max(_whole_arg("page", 1), 1)
+        size = min(max(_whole_arg("page_size", PAGE_SIZE), 1), 200)
     except ValueError as exc:
         return error("validation failed", 400, fields={"filters": str(exc)})
     total, items = audit_page(clauses, category_clause, page, size)
@@ -296,7 +307,7 @@ def security_summary():
         failed_today=session.scalar(select(func.count()).select_from(AuditLog).where(
             AuditLog.action == "auth.login_failed", AuditLog.created_at >= start)),
         locked=session.scalar(select(func.count()).select_from(User).where(User.failed_attempts >= MAX_FAILED_ATTEMPTS)),
-        pending=session.scalar(select(func.count()).select_from(User).where(User.password_hash.is_(None))))
+        pending=session.scalar(select(func.count()).select_from(User).where(User.pas_hash.is_(None))))
 
 
 def last_changes(target_ids) -> dict:

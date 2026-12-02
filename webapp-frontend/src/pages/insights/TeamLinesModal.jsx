@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { flaskRequest } from '../../api.js';
 import { Notice } from '../../components.jsx';
+import { loadErrorText } from '../../errorText.js';
 
 const COLUMNS = [['person', 'Person'], ['username', 'Username'], ['teams', 'Project teams'], ['seat', 'Seat'], ['floor', 'Floor'],
   ['zone', 'Zone'], ['method', 'Method'], ['checked_in', 'Checked in'], ['checked_out', 'Checked out'], ['ended', 'Ended']];
@@ -12,7 +13,7 @@ export default function TeamLinesModal({ team, title, onClose }) {
   const [error, setError] = useState(null);
   useEffect(() => {
     const query = team ? `?team=${encodeURIComponent(team)}` : '';
-    flaskRequest(`/api/admin/insights/teams/lines${query}`).then((d) => setLines(d.items)).catch((err) => setError(err.message));
+    flaskRequest(`/api/admin/insights/teams/lines${query}`).then((d) => setLines(d.items)).catch((err) => setError(loadErrorText(err, 'the team line data')));
   }, [team]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };

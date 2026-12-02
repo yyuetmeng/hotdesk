@@ -67,7 +67,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
     username: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
     full_name: Mapped[str] = mapped_column(Text, nullable=False)
-    password_hash: Mapped[str | None] = mapped_column(Text)
+    pas_hash: Mapped[str | None] = mapped_column("password_hash", Text)   # DB column name unchanged
     role_id: Mapped[int] = mapped_column(
         SmallInteger, ForeignKey("roles.id", ondelete="RESTRICT"), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
