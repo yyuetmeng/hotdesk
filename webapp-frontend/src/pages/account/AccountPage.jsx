@@ -7,6 +7,7 @@ import { PasStrength, usePasCheck } from '../../PasStrength.jsx';
 // Change your own pas (owner 2026-10-16): current pas, then a new one that follows the policy
 // (8+ characters, letters and numbers, not well-known), typed twice.
 function ChangePas({ user }) {
+  const { renew } = useAuth();
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -22,8 +23,9 @@ function ChangePas({ user }) {
     if (next !== confirm) { setMessage({ kind: 'error', text: 'The two new passwords do not match.' }); return; }
     setPending(true); setMessage(null);
     try {
-      await flaskRequest('/api/auth/change-password', { method: 'POST', body: { current_pas: current, new_pas: next } });
-      setMessage({ kind: 'success', text: 'Your password has been changed.' });
+      const { token } = await flaskRequest('/api/auth/change-password', { method: 'POST', body: { current_pas: current, new_pas: next } });
+      renew(token);
+      setMessage({ kind: 'success', text: 'Your password has been changed. Your other devices have been signed out.' });
       setCurrent(''); setNext(''); setConfirm(''); setOpen(false);
     } catch (err) {
       setMessage({ kind: 'error', text: err.fields?.current_pas ?? err.fields?.new_pas ?? err.message });

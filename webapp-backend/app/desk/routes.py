@@ -3,14 +3,12 @@ from datetime import date
 from functools import wraps
 
 from flask import g, jsonify, request
-from flask_jwt_extended import get_jwt_identity
 from sqlalchemy import select
 
 from app.admin.floorplan_publishing import _version_element_dto
 from app.admin.floorplans import _catalog, _catalog_dto
 from app.auth.routes import auth_required
 from app.core.audit import write_audit
-from app.core.auth_models import User
 from app.core.desk_models import DashboardDisplay
 from app.core.errors import error
 from app.core.orm import orm_session
@@ -28,9 +26,7 @@ def desk_endpoint(fn):
     @auth_required
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        viewer = orm_session().get(User, get_jwt_identity())
-        if viewer is None:
-            return error("authentication required", 401)
+        viewer = g.viewer
         g.jwt_uid = str(viewer.id)
         at = rules.now()
         service.settle(at)

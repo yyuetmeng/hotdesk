@@ -21,6 +21,11 @@ export function writeToken(stores, token, keep) {
   set(keep ? stores.local : stores.session, token);
 }
 
+/** Swap the token for a new one, in whichever store holds it now. */
+export function replaceToken(stores, token) {
+  writeToken(stores, token, !get(stores.session) && Boolean(get(stores.local)));
+}
+
 export function clearToken(stores = browserStores()) {
   remove(stores.session);
   remove(stores.local);

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { request } from './api.js';
-import { browserStores, clearToken, readToken, writeToken } from './session.js';
+import { browserStores, clearToken, readToken, replaceToken, writeToken } from './session.js';
 import { Loading } from './components.jsx';
 import logo from './logo.png';
 import AuthIllustration from './AuthIllustration.jsx';
@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    setLoading(true);
+    if (!user) setLoading(true);     // a renewed token re-checks quietly, without hiding the page
     setError('');
     request('/api/auth/me', { token, signal: controller.signal })
       .then((nextUser) => { if (!controller.signal.aborted) setUser(nextUser); })
@@ -72,7 +72,13 @@ export function AuthProvider({ children }) {
     setToken(result.token);
   }
 
-  return <AuthContext.Provider value={{ user, loading, error, message, login, logout, retry: () => setAttempt((value) => value + 1) }}>{children}</AuthContext.Provider>;
+  // A changed password ends every sign-in; the server's new token keeps this one going.
+  function renew(nextToken) {
+    replaceToken(browserStores(), nextToken);
+    setToken(nextToken);
+  }
+
+  return <AuthContext.Provider value={{ user, loading, error, message, login, logout, renew, retry: () => setAttempt((value) => value + 1) }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() { return useContext(AuthContext); }

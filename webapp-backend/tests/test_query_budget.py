@@ -31,8 +31,8 @@ def _count(app, client, path, token):
     ("/api/desk/floors/{plan}", 8, "dina"),     # a viewer with team seats: same fixed cost
     ("/api/public/floors/{plan}", 7, "root"),   # was 9
     ("/api/desk/me", 5, "root"),                # was 7
-    ("/api/admin/insights/zones", 6, "root"),   # was 8
-    ("/api/admin/insights/teams", 7, "root"),
+    ("/api/admin/insights/zones", 7, "root"),   # was 8; +1 to check the admin is still an active admin
+    ("/api/admin/insights/teams", 8, "root"),   # +1 for the same check
     ("/api/desk/dashboard", 16, "root"),
 ])
 def test_page_query_budget(app, client, world, path, budget, who):

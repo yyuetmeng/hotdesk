@@ -3,7 +3,7 @@ import logging
 from functools import wraps
 
 from flask import current_app, g, jsonify, request
-from flask_jwt_extended import create_access_token, get_jwt_identity, verify_jwt_in_request
+from flask_jwt_extended import get_jwt, get_jwt_identity, verify_jwt_in_request
 from sqlalchemy import func
 
 from app.core.audit import write_audit
@@ -12,7 +12,7 @@ from app.core.email import send_email
 from app.core.errors import error
 from app.core.orm import orm_session
 from app.core.pas import common_hashes, pas_problem
-from app.core.security import hash_pas, verify_pas
+from app.core.security import hash_pas, sign_in_token, signed_in_user, verify_pas
 from app.core.team_scope import managed_departments
 from app.core.users import fetch_user, find_user_by_identity, public_user
 
@@ -30,6 +30,9 @@ def auth_required(fn):
         try:
             verify_jwt_in_request()
         except Exception:
+            return error("authentication required", 401)
+        g.viewer = signed_in_user()     # kept for the view, so it needs no second read
+        if g.viewer is None:
             return error("authentication required", 401)
         return fn(*args, **kwargs)
 
@@ -79,7 +82,8 @@ def login():
 
     if not user.is_active:
         return error("account disabled", 403)
-    today = dt.date.today()
+    from app.desk import rules   # imported here: app.desk imports this module
+    today = rules.local_today(rules.now())     # the same day signed_in_user() checks
     if user.start_date and today < user.start_date:
         return error("account not yet active", 403)
     if user.end_date and today > user.end_date:
@@ -91,8 +95,7 @@ def login():
     remember = body.get("remember") is True
     write_audit(uid, "auth.login_success", uid, {"remember": remember})
     lifetime = dt.timedelta(seconds=current_app.config["JWT_REMEMBER_EXPIRES"]) if remember else None
-    token = create_access_token(identity=uid, expires_delta=lifetime,
-                                additional_claims={"role": user.role.name, "email": user.email})
+    token = sign_in_token(user, lifetime)
     g.jwt_uid = uid
     _auto_book_after_sign_in(user)
     return jsonify(token=token, user={**public_user(user), "manages": _manages(user.role.name, uid)}, remember=remember)
@@ -132,7 +135,8 @@ def common_pas_hashes():
 @auth_bp.post("/change-password")
 @auth_required
 def change_pas():
-    """Change your own pas (My account): the current one must be right; the new one follows the policy."""
+    """Change your own pas (My account): the current one must be right; the new one follows the policy.
+    Every sign-in ends; the new token in the answer keeps this device signed in, until the same time as before."""
     body = request.get_json(silent=True) or {}
     current, new = body.get("current_pas") or "", body.get("new_pas") or ""
     session = orm_session()
@@ -150,7 +154,8 @@ def change_pas():
     user.updated_at = func.now()
     session.commit()
     write_audit(str(user.id), "account.password_changed", str(user.id), {})
-    return ("", 204)
+    left = dt.datetime.fromtimestamp(get_jwt()["exp"], dt.timezone.utc) - dt.datetime.now(dt.timezone.utc)
+    return jsonify(token=sign_in_token(user, left))
 
 
 @auth_bp.post("/forgot-password")
@@ -179,7 +184,7 @@ def verify_set_pas():
         return error("invalid purpose", 400)
     rec = validate_token(raw, purpose)
     valid = rec is not None
-    if valid and purpose == "reset":
+    if valid:
         user = orm_session().get(User, rec["user_id"])
         valid = bool(user and user.is_active)
     return jsonify(valid=valid)
@@ -198,12 +203,13 @@ def set_pas():
         return error("invalid or expired token", 400)
     session = orm_session()
     user = session.get(User, rec["user_id"])
-    if user is not None:
-        user.pas_hash = hash_pas(pas)
-        user.failed_attempts = 0
-        user.is_active = True
-        user.updated_at = func.now()
-        session.commit()
+    if user is None or not user.is_active:     # only an admin can switch a disabled account back on
+        log.warning("set-password token used for a disabled account")
+        return error("invalid or expired token", 400)
+    user.pas_hash = hash_pas(pas)
+    user.failed_attempts = 0
+    user.updated_at = func.now()
+    session.commit()
     consume_token(rec["token_hash"])
     write_audit(rec["user_id"], "account.activated" if rec["purpose"] == "activate"
                 else "password_reset.completed", rec["user_id"], {})

@@ -64,7 +64,7 @@ def test_change_my_secret(client, world, listed):
     r = _change(client, world, SECRET, MADE_UP)
     assert r.status_code == 400 and "well-known" in r.get_json()["fields"]["new_pas"]
     assert _change(client, world, SECRET, SECRET).status_code == 400                   # must be a new one
-    assert _change(client, world, SECRET, fresh).status_code == 204
+    assert _change(client, world, SECRET, fresh).status_code == 200
     assert sign_in(client, "jane", fresh).status_code == 200
     assert sign_in(client, "jane").status_code == 401
     assert client.post(URL, json=change_body(SECRET, letters(1))).status_code == 401   # signed in only

@@ -48,13 +48,19 @@ def test_admin_required_guard(app, client, db):
 
     assert client.get("/api/_t/admin-only").status_code == 401
 
-    from flask_jwt_extended import create_access_token
+    from app.core.auth_models import User
+    from app.core.db import run_one
+    from app.core.orm import orm_session
+    from app.core.security import sign_in_token
 
-    tok = create_access_token(identity="u-1", additional_claims={"role": "user", "email": "a@b.com"})
+    # The guard reads the role from the account, not from the token.
+    ids = [str(run_one("insert into users (email, username, full_name, role_id) values (:e, :u, 'U', :r) returning id",
+                       {"e": f"{u}@b.com", "u": u, "r": r})["id"]) for u, r in (("plain", 1), ("boss", 2))]
+    tok = sign_in_token(orm_session().get(User, ids[0]))
     r = client.get("/api/_t/admin-only", headers={"Authorization": f"Bearer {tok}"})
     assert r.status_code == 403
     assert r.get_json() == {"error": "admin required"}
 
-    tok = create_access_token(identity="u-2", additional_claims={"role": "admin", "email": "a@b.com"})
+    tok = sign_in_token(orm_session().get(User, ids[1]))
     r = client.get("/api/_t/admin-only", headers={"Authorization": f"Bearer {tok}"})
     assert r.status_code == 200

@@ -138,7 +138,7 @@ All protected calls need `Authorization: Bearer <token>`.
 |---|---|
 | `POST /login` | `{email_or_username, password, remember?}` → `{token, user}` |
 | `GET /me` | Current user |
-| `POST /change-password` | Signed-in password change |
+| `POST /change-password` | Signed-in password change. Signs out every other device; returns a new token for this one |
 | `POST /forgot-password` | `{email}`; emails a reset link (always `204`) |
 | `GET /set-password/verify` | Check a token (`?token=&purpose=activate\|reset`) |
 | `POST /set-password` | `{token, password}`: activate an account or reset a password |

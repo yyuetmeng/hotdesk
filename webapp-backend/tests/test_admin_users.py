@@ -185,6 +185,13 @@ def test_self_safeguards_409(client, db, admin_token):
     assert client.delete(f"/api/admin/users/{me}", headers=hdr(admin_token)).status_code == 409
 
 
+def _refusal(user_id, actor):
+    from app.admin.users import _delete_refusal
+    from app.core.auth_models import User
+    from app.core.orm import orm_session
+    return _delete_refusal(orm_session().get(User, user_id), user_id, actor)
+
+
 def test_last_active_admin_safeguard_409(client, db, admin_token):
     other = _mk_plain(client, admin_token, "ad2@x.com", "ad2", role="admin")["id"]
     assert client.patch(f"/api/admin/users/{other}", headers=hdr(admin_token),
@@ -193,7 +200,9 @@ def test_last_active_admin_safeguard_409(client, db, admin_token):
                  json={"is_active": True})
     me = run_one("select id::text as id from users where username = 'root'")["id"]
     run_write("update users set is_active = false where id = :i", {"i": me})
-    assert client.delete(f"/api/admin/users/{other}", headers=hdr(admin_token)).status_code == 409
+    # A disabled admin is refused outright; the safeguard itself still covers two admins acting at the same moment.
+    assert client.delete(f"/api/admin/users/{other}", headers=hdr(admin_token)).status_code == 403
+    assert _refusal(other, me) == ("cannot remove the last active admin", 409)
 
 
 def test_delete_removes_user_and_membership(client, db, admin_token):
@@ -234,7 +243,8 @@ def test_bulk_delete_keeps_the_last_active_admin(client, db, admin_token):
     me = run_one("select id::text as id from users where username = 'root'")["id"]
     run_write("update users set is_active = false where id = :i", {"i": me})
     r = client.post("/api/admin/users/bulk-delete", headers=hdr(admin_token), json={"ids": [other]})
-    assert r.get_json() == {"deleted": [], "skipped": [{"id": other, "reason": "cannot remove the last active admin"}]}
+    assert r.status_code == 403 and run_one("select 1 from users where id = :i", {"i": other})
+    assert _refusal(other, me) == ("cannot remove the last active admin", 409)
 
 
 @pytest.mark.parametrize("body", [{}, {"ids": []}, {"ids": "x"}, {"ids": ["not-a-uuid"]}])

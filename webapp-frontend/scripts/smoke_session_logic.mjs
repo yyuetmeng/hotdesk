@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { clearToken, readToken, writeToken } from '../src/session.js';
+import { clearToken, readToken, replaceToken, writeToken } from '../src/session.js';
 
 const fake = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; };
 const KEY = 'hotdesk.auth.token';
@@ -21,6 +21,14 @@ const KEY = 'hotdesk.auth.token';
   const stores = { session: fake(), local: fake() };
   stores.local.setItem(KEY, 'old'); stores.session.setItem(KEY, 'new');
   assert.equal(readToken(stores), 'new');
+}
+// A renewed token stays in the store the person chose.
+for (const keep of [false, true]) {
+  const stores = { session: fake(), local: fake() };
+  writeToken(stores, 'old', keep);
+  replaceToken(stores, 'new');
+  assert.equal((keep ? stores.local : stores.session).getItem(KEY), 'new');
+  assert.equal((keep ? stores.session : stores.local).getItem(KEY), null);
 }
 // Storage unavailable (private mode / blocked): nothing throws.
 {
