@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flaskRequest } from '../api.js';
 import { Notice } from '../components.jsx';
 import { formatDate } from '../format.js';
-import { bookBlock, bookingProblem, bookingRequests, confirmLabel, dayDates, findSeatFor, firstName, resultSummary, retryDayOffset, rowTeamHint, toRowSeat } from './bookingLogic.js';
+import { afterConfirm, bookBlock, bookingProblem, bookingRequests, confirmLabel, dayDates, findSeatFor, firstName, resultSummary, retryDayOffset, rowTeamHint, toRowSeat } from './bookingLogic.js';
 import { PRESETS, nextDayName, presetLabel, teamSeatText } from './deskLogic.js';
 
 function Segment({ label, options, value, onChange }) {
@@ -61,6 +61,9 @@ export default function BookingPanel({ planId, seat, picked, multi, setMulti, on
     flaskRequest(`/api/desk/colleagues?date=${dates[0]}&q=`).then((d) => setAllowance(d.allowance)).catch(() => setAllowance(null));
   }, [forWho, dates[0]]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setResults(null); setSwaps({}); }, [seat.id]);
+  // The result belongs to the day and slot just booked (either can also change from the page header). Confirm
+  // turns Both off but never changes dayOffset or preset, so this does not clear a new result.
+  useEffect(() => { setResults(null); }, [dayOffset, preset]);
   // A new day or slot: drop seats and hints found for the previous one (declared before the fetch below),
   // except a swap made while switching to a failed row's day (keepSwap).
   const keepSwap = useRef(false);
@@ -80,12 +83,13 @@ export default function BookingPanel({ planId, seat, picked, multi, setMulti, on
   const problem = bookingProblem({ forWho, rows, allowance });
   // A swapped first row books another seat, so the clicked one need not be free (the server re-checks).
   const block = forWho === 'other' && swaps[seat.id] ? null : bookBlock({ seat, preset, forWho, teamFirst });
+  const { done, hideNotFree } = afterConfirm(results);
   const requests = bookingRequests({ forWho, rows: rows.filter((r) => forWho === 'me' || r.person), dayChoice, days, preset, planId });
 
   const chooseFor = (key) => { setForWho(key); setResults(null); if (key === 'me') setMulti(false); };
   const swap = (key, s) => { setSwaps((all) => ({ ...all, [key]: toRowSeat(s) })); setResults(null); };
   const pick = (key, p) => {
-    setPeople((all) => ({ ...all, [key]: p }));
+    setPeople((all) => ({ ...all, [key]: p })); setResults((r) => (afterConfirm(r).done ? null : r));
     if (!p) setSwaps((all) => { const { [key]: _, ...rest } = all; return rest; });   // the swap was for that person
   };
   // A failed row's suggestion: with Both days on, retry only that row's day.
@@ -94,7 +98,7 @@ export default function BookingPanel({ planId, seat, picked, multi, setMulti, on
     if (offset !== null) { keepSwap.current = forWho !== 'me' && days[offset] !== dates[0]; setBoth(false); setDayOffset(offset); }
     if (forWho === 'me') jumpTo(r.suggestion); else swap(r.key, r.suggestion);
   };
-  const chooseDay = (key) => { setBoth(key === 'both'); if (key !== 'both') setDayOffset(key === 'second' ? 1 : 0); };
+  const chooseDay = (key) => { setResults(null); setBoth(key === 'both'); if (key !== 'both') setDayOffset(key === 'second' ? 1 : 0); };
   const dayName = (date) => (date === days[0] ? 'Today' : nextDayName(date, days[0]));
 
   const confirm = async () => {
@@ -125,7 +129,7 @@ export default function BookingPanel({ planId, seat, picked, multi, setMulti, on
 
     <Segment label="For" value={forWho} onChange={chooseFor}
       options={[{ key: 'me', text: 'Myself' }, { key: 'other', text: 'Someone else' }]} />
-    {forWho === 'other' && <Segment label="Seats" value={multi ? 'several' : 'one'} onChange={(k) => setMulti(k === 'several')}
+    {forWho === 'other' && <Segment label="Seats" value={multi ? 'several' : 'one'} onChange={(k) => { setResults(null); setMulti(k === 'several'); }}
       options={[{ key: 'one', text: 'One seat' }, { key: 'several', text: 'Several seats' }]} />}
 
     {forWho === 'other' && <div className="bk-field"><span className="bk-label">{multi ? 'Who sits where' : 'Who'}</span>
@@ -158,11 +162,11 @@ export default function BookingPanel({ planId, seat, picked, multi, setMulti, on
     <Segment label="Slot" value={preset} onChange={setPreset}
       options={PRESETS.map((p) => { const [name, time] = presetLabel(p).split(' ('); return { key: p, text: name, sub: time?.replace(')', '') }; })} />
 
-    {block?.kind === 'team_hint' && <Notice>{teamSeatText(block.suggestion)}{' '}
+    {!done && block?.kind === 'team_hint' && <Notice>{teamSeatText(block.suggestion)}{' '}
       <button type="button" className="button primary" onClick={() => jumpTo(block.suggestion)}>Book {block.suggestion.seat_label} instead</button></Notice>}
-    {block?.kind === 'other_team' && <Notice kind="error">This seat is for another project team.</Notice>}
-    {block?.kind === 'not_free' && <Notice kind="error">{seat.label} is not free for {presetLabel(preset)} on the day shown. Pick another slot or seat.</Notice>}
-    {block?.kind !== 'team_hint' && <>
+    {!done && block?.kind === 'other_team' && <Notice kind="error">This seat is for another project team.</Notice>}
+    {!hideNotFree && block?.kind === 'not_free' && <Notice kind="error">{seat.label} is not free for {presetLabel(preset)} on the day shown. Pick another slot or seat.</Notice>}
+    {!done && block?.kind !== 'team_hint' && <>
     {both && <p className="bk-hint">The floor shows {dayName(days[dayOffset])}; the other day is checked when you confirm.</p>}
 
     <div className="bk-summary">

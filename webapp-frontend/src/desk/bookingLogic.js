@@ -66,6 +66,14 @@ export const toRowSeat = (s) => ({ id: s.seat_id, label: s.seat_label, plan_id: 
 
 export const confirmLabel = (count) => (count === 1 ? 'Confirm booking' : `Confirm ${count} bookings`);
 
+/** What to show after Confirm. The floor reloads with the new booking, so the seat just booked is no longer free:
+ * `done` (all booked) replaces the form checks and Confirm with the result until the person changes something;
+ * `hideNotFree` (at least one booked) keeps the person's own booking from being reported as "not free". */
+export function afterConfirm(results) {
+  const ok = (results ?? []).filter((r) => r.ok).length;
+  return { done: ok > 0 && ok === results.length, hideNotFree: ok > 0 };
+}
+
 export function resultSummary(results) {
   const ok = results.filter((r) => r.ok).length;
   if (ok === results.length) return results.length === 1 ? 'Booked.' : `All ${ok} bookings made.`;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { findSeatFor, retryDayOffset, bookBlock, bookingProblem, bookingRequests, canAddSeat, firstName, rowTeamHint, toRowSeat, confirmLabel, dayDates, resultSummary } from '../src/desk/bookingLogic.js';
+import { afterConfirm, findSeatFor, retryDayOffset, bookBlock, bookingProblem, bookingRequests, canAddSeat, firstName, rowTeamHint, toRowSeat, confirmLabel, dayDates, resultSummary } from '../src/desk/bookingLogic.js';
 
 // Booking panel (owner 2026-10-16, preview v3): Myself = one seat; Someone else = one or several seats,
 // one colleague per seat; Day = first / second (next working day) / both; then Confirm.
@@ -45,6 +45,12 @@ assert.equal(resultSummary([{ ok: true }]), 'Booked.');
 assert.equal(resultSummary([{ ok: true }, { ok: true }]), 'All 2 bookings made.');
 assert.equal(resultSummary([{ ok: true }, { ok: false }, { ok: true }]), '2 of 3 bookings made. These could not be booked:');
 assert.equal(resultSummary([{ ok: false }]), 'Nothing was booked:');
+
+// After Confirm: your own new booking is not reported as "not free"; a refused booking still is.
+assert.deepEqual(afterConfirm(null), { done: false, hideNotFree: false });
+assert.deepEqual(afterConfirm([{ ok: true }]), { done: true, hideNotFree: true });
+assert.deepEqual(afterConfirm([{ ok: true }, { ok: false }]), { done: false, hideNotFree: true });
+assert.deepEqual(afterConfirm([{ ok: false }]), { done: false, hideNotFree: false });
 
 // Team seats first: hints, per-row plans.
 const f1 = { id: 'f1', label: 'F1', open_to_all: true, free: { am: true }, can_book: { am: false } };
