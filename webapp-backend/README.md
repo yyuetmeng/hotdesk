@@ -32,7 +32,6 @@ Flask REST API for Hot Desk, on PostgreSQL (Supabase). Every endpoint is under `
 | `LOG_LEVEL`, `LOG_FILE` | no | Logging; leave `LOG_FILE` empty on Vercel (read-only file system) |
 | `BOOTSTRAP_ADMIN_EMAIL`, `_USERNAME`, `_FULL_NAME`, `_PASSWORD` | no | Defaults for `scripts/create_admin.py` |
 | `TEST_DATABASE_URI` | for tests | A **local** PostgreSQL; tests refuse anything else |
-| `SUPABASE_URL`, `SUPABASE_KEY` | no | Supabase REST client (`app/core/supabase_client.py`), not used by the main flows |
 
 ## Code layout
 
